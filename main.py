@@ -3,74 +3,69 @@ from pydantic import BaseModel
 
 app = FastAPI()
 
-class Product(BaseModel):
-    name: str
-    price: int
-    quantity: int
-class UpdateProduct(BaseModel):
-    name: str
-    price: int
-    quantity: int
-
-products = [
-  {
-    "id": 101,
-    "name": "Wireless Mouse",
-    "price": 500,
-    "quantity": 10
-  },
-  {
-    "id": 102,
-    "name": "Mechanical Keyboard",
-    "price": 1800,
-    "quantity": 7
-  },
-  {
-    "id": 103,
-    "name": "USB-C Charger",
-    "price": 900,
-    "quantity": 15
-  },
-  {
-    "id": 104,
-    "name": "Bluetooth Speaker",
-    "price": 2200,
-    "quantity": 5
-  },
-  {
-    "id": 105,
-    "name": "Laptop Stand",
-    "price": 1200,
-    "quantity": 12
-  }
+movies = [
+    {
+        "id": 1,
+        "title": "3 Idiots",
+        "director": "Rajkumar Hirani",
+        "genre": "Comedy Drama",
+        "language": "Hindi",
+        "release_year": 2009,
+        "is_available": True
+    },
+    {
+        "id": 2,
+        "title": "Baahubali",
+        "director": "S S Rajamouli",
+        "genre": "Action Drama",
+        "language": "Telugu",
+        "release_year": 2015,
+        "is_available": True
+    }
 ]
 
-@app.get("/products")
-def get_products():
-    return products
 
-@app.post("/products", status_code=201)
-def add_product(product: Product):
-    new_id = max((product["id"] for product in products), default=0) + 1
-    new_product = {
-        "id": new_id,
-        "name": product.name,
-        "price": product.price,
-        "quantity": product.quantity
-    }
-    products.append(new_product)
-    return {
-        "message" : "Product added successfully",
-        "product": new_product  
-    }
+class MovieUpdate(BaseModel):
+    title: str
+    director: str
+    genre: str
+    language: str
+    release_year: int
+    is_available: bool
 
-@app.put("/products/{product_id}")
-def update_product(product_id: int, product: Product):
-    for existing_product in products:
-        if existing_product["id"] == product_id:
-            existing_product.update(product.model_dump())
+
+@app.get("/")
+def home():
+    return {"message": "Welcome to Movies API"}
+
+
+@app.get("/movies")
+def get_movies():
+    return movies
+
+
+@app.get("/movies/{movie_id}")
+def get_movie(movie_id: int):
+    for movie in movies:
+        if movie["id"] == movie_id:
+            return movie
+    raise HTTPException(status_code=404, detail="Movie not found")
+
+
+@app.put("/movies/{movie_id}")
+def update_movie(movie_id: int, movie: MovieUpdate):
+    for existing_movie in movies:
+        if existing_movie["id"] == movie_id:
+            existing_movie["title"] = movie.title
+            existing_movie["director"] = movie.director
+            existing_movie["genre"] = movie.genre
+            existing_movie["language"] = movie.language
+            existing_movie["release_year"] = movie.release_year
+            existing_movie["is_available"] = movie.is_available
+
             return {
-                "message": "Product updated successfully",
-                "product": existing_product
+                "message": "Movie updated successfully",
+                "movie": existing_movie
             }
-    raise HTTPException(status_code=404, detail="Product not found")
+
+    raise HTTPException(status_code=404, detail="Movie not found")
